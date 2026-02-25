@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Coding Learning Framework</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,700;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --card: #1a1e28;
+    --border: #252a38;
+    --accent: #e8c547;
+    --accent2: #5bc8af;
+    --accent3: #e87c5a;
+    --text: #e8e6df;
+    --muted: #7a8099;
+    --phase1: #e87c5a;
+    --phase2: #e8c547;
+    --phase3: #5bc8af;
+    --phase4: #a78bfa;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grain texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 60px 24px 100px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    margin-bottom: 60px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards;
+  }
+
+  .label {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2.4rem, 6vw, 3.8rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+
+  h1 em {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--accent);
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+    max-width: 520px;
+  }
+
+  /* Principles bar */
+  .principles {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 56px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.15s forwards;
+  }
+
+  .pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+
+  .pill.active {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Phases */
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  .phases {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 56px;
+  }
+
+  .phase {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards;
+    transition: border-color 0.2s;
+  }
+
+  .phase:nth-child(1) { animation-delay: 0.2s; }
+  .phase:nth-child(2) { animation-delay: 0.35s; }
+  .phase:nth-child(3) { animation-delay: 0.5s; }
+  .phase:nth-child(4) { animation-delay: 0.65s; }
+
+  .phase:hover { border-color: #3a4155; }
+
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 24px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .phase-num {
+    font-family: 'Fraunces', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+    min-width: 36px;
+  }
+
+  .p1 .phase-num { color: var(--phase1); }
+  .p2 .phase-num { color: var(--phase2); }
+  .p3 .phase-num { color: var(--phase3); }
+  .p4 .phase-num { color: var(--phase4); }
+
+  .phase-meta { flex: 1; }
+
+  .phase-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+
+  .phase-sub {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+
+  .phase-duration {
+    font-size: 11px;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 10px;
+    white-space: nowrap;
+  }
+
+  .chevron {
+    color: var(--muted);
+    font-size: 18px;
+    transition: transform 0.3s ease;
+    line-height: 1;
+  }
+
+  .phase.open .chevron { transform: rotate(180deg); }
+
+  .phase-body {
+    display: none;
+    padding: 0 24px 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .phase.open .phase-body { display: block; }
+
+  .phase-body-inner {
+    padding-top: 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 600px) {
+    .phase-body-inner { grid-template-columns: 1fr; }
+  }
+
+  .col-label {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .topic-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .topic-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #c4c2bb;
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+
+  .p1 .dot { background: var(--phase1); }
+  .p2 .dot { background: var(--phase2); }
+  .p3 .dot { background: var(--phase3); }
+  .p4 .dot { background: var(--phase4); }
+
+  .project-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .project-card strong {
+    display: block;
+    color: var(--text);
+    margin-bottom: 4px;
+    font-size: 12px;
+  }
+
+  /* Daily habit tracker */
+  .habits-section {
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.7s forwards;
+    margin-bottom: 56px;
+  }
+
+  .habits-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+  }
+
+  .habit-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .habit-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--accent) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .habit-card.checked::before { opacity: 0.07; }
+  .habit-card.checked { border-color: var(--accent); }
+
+  .habit-icon {
+    font-size: 20px;
+    margin-bottom: 8px;
+    display: block;
+    position: relative;
+  }
+
+  .habit-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 4px;
+    position: relative;
+  }
+
+  .habit-time {
+    font-size: 11px;
+    color: var(--muted);
+    position: relative;
+  }
+
+  .checkmark {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    transition: all 0.2s;
+    color: transparent;
+    background: transparent;
+  }
+
+  .habit-card.checked .checkmark {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+
+  /* Resources */
+  .resources-section {
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.85s forwards;
+    margin-bottom: 56px;
+  }
+
+  .resources-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+  }
+
+  .resource-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+
+  .resource-type {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .resource-name {
+    font-size: 13px;
+    color: var(--text);
+    font-family: 'Fraunces', serif;
+    margin-bottom: 4px;
+  }
+
+  .resource-desc {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* Progress bar */
+  .progress-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 1s forwards;
+  }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .progress-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1rem;
+  }
+
+  .progress-pct {
+    font-size: 13px;
+    color: var(--accent);
+  }
+
+  .progress-bar-bg {
+    height: 6px;
+    background: var(--border);
+    border-radius: 100px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--phase1), var(--phase2), var(--accent2));
+    border-radius: 100px;
+    width: 0%;
+    transition: width 0.6s ease;
+  }
+
+  .phase-dots {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .phase-dot-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .phase-dot-circle {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="label">// Your Personal Learning Framework</div>
+    <h1>Learn to Code<br><em>from zero to builder</em></h1>
+    <p class="subtitle">A structured 4-phase roadmap built around how you learn: reading with intention, then building things that work. Designed for complete beginners.</p>
+  </div>
+
+  <!-- Principles -->
+  <div class="principles">
+    <div class="pill active">📖 Read first</div>
+    <div class="pill active">🔨 Build second</div>
+    <div class="pill">Consistency > intensity</div>
+    <div class="pill">Projects anchor theory</div>
+    <div class="pill">Ship early, improve later</div>
+  </div>
+
+  <!-- Phases -->
+  <div class="section-label">// Four-Phase Roadmap</div>
+  <div class="phases">
+
+    <!-- Phase 1 -->
+    <div class="phase p1">
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-num">01</div>
+        <div class="phase-meta">
+          <div class="phase-title">Foundations</div>
+          <div class="phase-sub">How computers think — and how you talk to them</div>
+        </div>
+        <div class="phase-duration">Weeks 1–4</div>
+        <div class="chevron">⌄</div>
+      </div>
+      <div class="phase-body">
+        <div class="phase-body-inner">
+          <div>
+            <div class="col-label">What to learn</div>
+            <ul class="topic-list">
+              <li><span class="dot"></span>How the web works (HTML, browsers, files)</li>
+              <li><span class="dot"></span>HTML structure & semantic elements</li>
+              <li><span class="dot"></span>CSS: styling, colors, fonts, spacing</li>
+              <li><span class="dot"></span>Basic JavaScript: variables, loops, functions</li>
+              <li><span class="dot"></span>Using a code editor (VS Code)</li>
+            </ul>
+          </div>
+          <div>
+            <div class="col-label">Build project</div>
+            <div class="project-card">
+              <strong>🏠 Personal About Page</strong>
+              A webpage about yourself — your name, a short bio, a photo placeholder, and 3 interests. Pure HTML & CSS. Host it free on GitHub Pages.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 2 -->
+    <div class="phase p2">
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-num">02</div>
+        <div class="phase-meta">
+          <div class="phase-title">Interactivity</div>
+          <div class="phase-sub">Making things respond and behave</div>
+        </div>
+        <div class="phase-duration">Weeks 5–9</div>
+        <div class="chevron">⌄</div>
+      </div>
+      <div class="phase-body">
+        <div class="phase-body-inner">
+          <div>
+            <div class="col-label">What to learn</div>
+            <ul class="topic-list">
+              <li><span class="dot"></span>JavaScript DOM manipulation</li>
+              <li><span class="dot"></span>Events: clicks, input, keyboard</li>
+              <li><span class="dot"></span>Conditionals & logic</li>
+              <li><span class="dot"></span>Arrays, objects, loops</li>
+              <li><span class="dot"></span>Debugging with browser DevTools</li>
+            </ul>
+          </div>
+          <div>
+            <div class="col-label">Build project</div>
+            <div class="project-card">
+              <strong>🎯 Interactive Quiz App</strong>
+              A 5-question quiz on any topic you love. Multiple choice, score counter, a results screen. First real JS project — you'll hit bugs, fix them, and grow fast.
+            </div>
+            </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 3 -->
+    <div class="phase p3">
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-num">03</div>
+        <div class="phase-meta">
+          <div class="phase-title">Real-World Skills</div>
+          <div class="phase-sub">APIs, data, and modern tooling</div>
+        </div>
+        <div class="phase-duration">Weeks 10–16</div>
+        <div class="chevron">⌄</div>
+      </div>
+      <div class="phase-body">
+        <div class="phase-body-inner">
+          <div>
+            <div class="col-label">What to learn</div>
+            <ul class="topic-list">
+              <li><span class="dot"></span>Fetching data from APIs (fetch, async/await)</li>
+              <li><span class="dot"></span>JSON & working with real data</li>
+              <li><span class="dot"></span>Intro to a framework (React basics)</li>
+              <li><span class="dot"></span>Git & GitHub for version control</li>
+              <li><span class="dot"></span>Responsive design (mobile-friendly)</li>
+            </ul>
+          </div>
+          <div>
+            <div class="col-label">Build project</div>
+            <div class="project-card">
+              <strong>🌤 Weather Dashboard</strong>
+              Connect to a free weather API, type any city, and display temp + conditions. This is your "portfolio" project — real data, real design, shareable link.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 4 -->
+    <div class="phase p4">
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-num">04</div>
+        <div class="phase-meta">
+          <div class="phase-title">Build & Ship</div>
+          <div class="phase-sub">Your own idea, start to finish</div>
+        </div>
+        <div class="phase-duration">Weeks 17–24</div>
+        <div class="chevron">⌄</div>
+      </div>
+      <div class="phase-body">
+        <div class="phase-body-inner">
+          <div>
+            <div class="col-label">What to learn</div>
+            <ul class="topic-list">
+              <li><span class="dot"></span>Planning & scoping your own project</li>
+              <li><span class="dot"></span>Breaking features into small tasks</li>
+              <li><span class="dot"></span>Reading documentation independently</li>
+              <li><span class="dot"></span>Deploying apps (Vercel, Netlify)</li>
+              <li><span class="dot"></span>Asking good questions, using AI tools wisely</li>
+            </ul>
+          </div>
+          <div>
+            <div class="col-label">Build project</div>
+            <div class="project-card">
+              <strong>🚀 Your Own Idea</strong>
+              A tool, game, or app you actually want to exist. Could be a habit tracker, a recipe finder, a local events board — anything. You scope it, you ship it.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Daily Habits -->
+  <div class="habits-section">
+    <div class="section-label">// Daily Habit Checklist — click to check off</div>
+    <div class="habits-grid">
+      <div class="habit-card" onclick="toggleHabit(this)">
+        <span class="habit-icon">📖</span>
+        <div class="habit-name">Read + Take Notes</div>
+        <div class="habit-time">20 min — structured reading, highlight key concepts</div>
+        <div class="checkmark">✓</div>
+      </div>
+      <div class="habit-card" onclick="toggleHabit(this)">
+        <span class="habit-icon">⌨️</span>
+        <div class="habit-name">Code Something</div>
+        <div class="habit-time">30 min — type it out, don't just copy-paste</div>
+        <div class="checkmark">✓</div>
+      </div>
+      <div class="habit-card" onclick="toggleHabit(this)">
+        <span class="habit-icon">🐛</span>
+        <div class="habit-name">Debug One Thing</div>
+        <div class="habit-time">15 min — embrace errors, they're teaching moments</div>
+        <div class="checkmark">✓</div>
+      </div>
+      <div class="habit-card" onclick="toggleHabit(this)">
+        <span class="habit-icon">✍️</span>
+        <div class="habit-name">Write It In Plain English</div>
+        <div class="habit-time">10 min — explain what you built in your own words</div>
+        <div class="checkmark">✓</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resources -->
+  <div class="resources-section">
+    <div class="section-label">// Curated Starting Resources</div>
+    <div class="resources-grid">
+      <div class="resource-card">
+        <div class="resource-type" style="color: var(--phase1);">📖 Read</div>
+        <div class="resource-name">The Odin Project</div>
+        <div class="resource-desc">Free, structured, project-based curriculum. The gold standard for self-taught developers.</div>
+      </div>
+      <div class="resource-card">
+        <div class="resource-type" style="color: var(--phase2);">📖 Read</div>
+        <div class="resource-name">MDN Web Docs</div>
+        <div class="resource-desc">Mozilla's reference docs. Bookmark this — you'll use it every single week for years.</div>
+      </div>
+      <div class="resource-card">
+        <div class="resource-type" style="color: var(--accent2);">🔨 Practice</div>
+        <div class="resource-name">freeCodeCamp</div>
+        <div class="resource-desc">Structured challenges with instant feedback. Great for building muscle memory with code.</div>
+      </div>
+      <div class="resource-card">
+        <div class="resource-type" style="color: var(--phase4);">🔨 Build</div>
+        <div class="resource-name">CodePen</div>
+        <div class="resource-desc">Browser-based editor. No setup needed — perfect for experimenting without friction.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress tracker -->
+  <div class="progress-section">
+    <div class="progress-header">
+      <div class="progress-title">Your Journey Progress</div>
+      <div class="progress-pct" id="pct-label">Phase 1 of 4</div>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="prog-bar"></div>
+    </div>
+    <div class="phase-dots">
+      <div class="phase-dot-item">
+        <div class="phase-dot-circle" style="background:var(--phase1)"></div>
+        Foundations
+      </div>
+      <div class="phase-dot-item">
+        <div class="phase-dot-circle" style="background:var(--phase2)"></div>
+        Interactivity
+      </div>
+      <div class="phase-dot-item">
+        <div class="phase-dot-circle" style="background:var(--phase3)"></div>
+        Real-World Skills
+      </div>
+      <div class="phase-dot-item">
+        <div class="phase-dot-circle" style="background:var(--phase4)"></div>
+        Build & Ship
+      </div>
+    </div>
+    <div style="margin-top:20px; font-size:11px; color: var(--muted); line-height:1.6;">
+      ↑ Click each phase above to explore it. Check off your daily habits to track momentum. Progress bar updates as you open phases — your real progress lives in what you build.
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let openPhases = new Set();
+
+  function togglePhase(header) {
+    const phase = header.parentElement;
+    phase.classList.toggle('open');
+    if (phase.classList.contains('open')) {
+      openPhases.add(phase.querySelector('.phase-num').textContent);
+    } else {
+      openPhases.delete(phase.querySelector('.phase-num').textContent);
+    }
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const pct = (openPhases.size / 4) * 100;
+    document.getElementById('prog-bar').style.width = pct + '%';
+    const labels = ['Phase 1 of 4', 'Exploring phase 2', 'Halfway there!', 'Full roadmap unlocked 🎉'];
+    document.getElementById('pct-label').textContent = labels[openPhases.size] || 'Starting out';
+  }
+
+  function toggleHabit(card) {
+    card.classList.toggle('checked');
+  }
+
+  // Animate progress bar in on load
+  setTimeout(() => {
+    document.getElementById('prog-bar').style.width = '0%';
+  }, 200);
+</script>
+</body>
+</html>
